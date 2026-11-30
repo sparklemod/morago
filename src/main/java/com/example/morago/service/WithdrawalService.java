@@ -5,12 +5,14 @@ import com.example.morago.model.dto.response.transactions.TransactionGetHistoryR
 import com.example.morago.model.dto.requests.transactions.withdrawal.WithdrawalApproveRequest;
 import com.example.morago.model.entity.Translator;
 import com.example.morago.model.entity.Withdrawal;
+import com.example.morago.model.entity.base.User;
 import com.example.morago.model.enums.PaymentStatusEnum;
 import com.example.morago.repository.UserRepository;
 import com.example.morago.repository.WithdrawalRepository;
 import com.example.morago.service.notification.NotificationService;
 import com.example.morago.service.notification.dto.NotificationDto;
 import com.example.morago.util.exception.HandledException;
+import com.example.morago.util.exception.enums.NotFoundMessage;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -43,7 +45,12 @@ public class WithdrawalService {
         Withdrawal withdrawal = repository.findWithdrawalById(id)
             .orElseThrow(() -> new HandledException("Withdrawal not found, id: " + id));
 
-        Translator user = withdrawal.getTranslator();
+        if (withdrawal.getStatus() != PaymentStatusEnum.PENDING) {
+            throw new HandledException("Withdrawal already processed, id: " + id);
+        }
+
+        User user = userRepository.findByIdForUpdate(withdrawal.getTranslator().getId())
+            .orElseThrow(() -> new HandledException(NotFoundMessage.USER.format()));
 
         validateBankDetails(user, req);
 
@@ -87,13 +94,13 @@ public class WithdrawalService {
         return withdrawal;
     }
 
-    private void validateBankDetails(Translator user, WithdrawalApproveRequest req) {
+    private void validateBankDetails(User user, WithdrawalApproveRequest req) {
         if (!user.getNameWithSurname().equals(req.fullName())) {
             throw new HandledException("Name does not match the withdrawal owner");
         }
 
         if (user.getBalance().compareTo(req.sum()) < 0) {
-            throw new IllegalStateException("Insufficient funds");
+            throw new HandledException("Insufficient funds");
         }
     }
 }

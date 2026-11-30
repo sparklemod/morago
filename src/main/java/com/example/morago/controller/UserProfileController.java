@@ -15,6 +15,7 @@ import com.example.morago.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -55,7 +56,7 @@ public class UserProfileController {
     @PostMapping("/deposit")
     @Operation(description = "Create deposit")
     public ResponseEntity<Deposit> createDeposit(Authentication authentication,
-                                                 @RequestBody TransactionCreateRequest request) {
+                                                 @Valid @RequestBody TransactionCreateRequest request) {
         Long userId = userService.extractUserId(authentication);
         Deposit deposit = depositService.createDeposit(userId, request);
         return ResponseEntity.ok(deposit);

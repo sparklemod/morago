@@ -11,6 +11,7 @@ import com.example.morago.repository.UserRepository;
 import com.example.morago.service.notification.NotificationService;
 import com.example.morago.service.notification.dto.NotificationDto;
 import com.example.morago.util.exception.HandledException;
+import com.example.morago.util.exception.enums.NotFoundMessage;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -42,7 +43,13 @@ public class DepositService {
     public void approveDeposit(Long id, DepositApproveRequest req) {
         Deposit deposit = repository.findDepositById(id)
             .orElseThrow(() -> new HandledException("Deposit not found, id: " + id));
-        User user = deposit.getUser();
+
+        if (deposit.getStatus() != PaymentStatusEnum.PENDING) {
+            throw new HandledException("Deposit already processed, id: " + id);
+        }
+
+        User user = userRepository.findByIdForUpdate(deposit.getUser().getId())
+            .orElseThrow(() -> new HandledException(NotFoundMessage.USER.format()));
 
         validateBankDetails(user, req);
 

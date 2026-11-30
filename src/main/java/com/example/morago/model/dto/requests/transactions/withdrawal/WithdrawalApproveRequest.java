@@ -1,6 +1,8 @@
 package com.example.morago.model.dto.requests.transactions.withdrawal;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import java.math.BigDecimal;
 
 public record WithdrawalApproveRequest(
@@ -14,5 +16,7 @@ public record WithdrawalApproveRequest(
     String bankAccount,
 
     @Schema(description = "Sum", example = "20000")
+    @NotNull(message = "Sum cannot be empty")
+    @Positive(message = "Sum must be positive")
     BigDecimal sum
 ) {}

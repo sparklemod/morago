@@ -14,6 +14,7 @@ import com.example.morago.service.WithdrawalService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -45,7 +46,7 @@ public class TranslatorController {
     @Operation(description = "Create withdrawal")
     public ResponseEntity<Withdrawal> createWithdrawal(
             Authentication authentication,
-            @RequestBody TransactionCreateRequest request) {
+            @Valid @RequestBody TransactionCreateRequest request) {
         Long userId = userService.extractUserId(authentication);
         Withdrawal withdrawal = withdrawalService.createWithdrawal(userId, request);
         return ResponseEntity.ok(withdrawal);
