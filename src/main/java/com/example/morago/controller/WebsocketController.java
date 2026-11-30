@@ -67,7 +67,14 @@ public class WebsocketController {
 
 
     @MessageMapping("/call/end")
-    public void endCall(@Payload CallRequest request) {
+    public void endCall(@Payload CallRequest request, Principal principal)
+        throws AccessDeniedException {
+        Long userId = Long.valueOf(principal.getName());
+
+        if (callService.isNotParticipant(userId, request.callId())) {
+            throw new AccessDeniedException("User is not a participant of this call");
+        }
+
         CallPayload payload = callService.endCall(request.callId());
 
         messagingTemplate.convertAndSendToUser(

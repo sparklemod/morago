@@ -35,7 +35,6 @@ public class Call {
     private BigDecimal commission;
     private Boolean translatorHasRated;
     private Boolean userHasRated;
-    private String paymentError;
 
     @Min(1)
     @Max(5)
