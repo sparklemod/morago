@@ -22,7 +22,6 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,12 +39,6 @@ public class ThemeService {
     private CategoryService categoryService;
     private final UserProfileRepository userProfileRepository;
     private final UserProfileService userProfileService;
-    private CallService callService;
-
-    @Autowired
-    public void setCallService(@Lazy CallService callService) {
-        this.callService = callService;
-    }
 
     @Autowired
     public void setCategoryService(@Lazy CategoryService categoryService) {
@@ -55,7 +48,7 @@ public class ThemeService {
     // Получение всех активных тем
 
     public PageResponse<ThemeResponse> getAllActiveThemes(PageRequest pageRequest) {
-        Page<Theme> page = themeRepository.findAllByIsActiveTrue((Pageable) pageRequest);
+        Page<Theme> page = themeRepository.findAllByIsActiveTrue(pageRequest.toPageable());
         return new PageResponse<>(page.map(this::toThemeResponse));
     }
 
@@ -74,11 +67,7 @@ public class ThemeService {
 
     // Получение по последним звонкам
     public PageResponse<ThemeResponse> getLastCalledTheme(Long userId, PageRequest pageRequest) {
-        List<Long> themesIds = callService.getLastCalledThemeIdsByUser(userId, pageRequest);
-        if (themesIds.isEmpty()) {
-            return new PageResponse<>(Page.empty());
-        }
-        Page<Theme> page = themeRepository.findByIdInAndIsActiveTrue(themesIds, pageRequest.toPageable());
+        Page<Theme> page = themeRepository.findRecentlyCalledByUser(userId, pageRequest.toPageableWithoutSort());
         return new PageResponse<>(page.map(this::toThemeResponse));
     }
 

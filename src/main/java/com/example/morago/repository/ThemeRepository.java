@@ -19,7 +19,23 @@ public interface ThemeRepository extends JpaRepository<Theme, Long>,
 
     Page<Theme> findByIsPopularTrueAndIsActiveTrue(Pageable pageable);
 
-    Page<Theme> findByIdInAndIsActiveTrue(List<Long> ids, Pageable pageable);
+    @Query(value = """
+            SELECT t
+            FROM Call c
+            JOIN c.theme t
+            WHERE (c.caller.id = :userId OR c.recipient.id = :userId)
+              AND t.isActive = true
+            GROUP BY t
+            ORDER BY MAX(c.createdTime) DESC
+        """,
+        countQuery = """
+            SELECT COUNT(DISTINCT t.id)
+            FROM Call c
+            JOIN c.theme t
+            WHERE (c.caller.id = :userId OR c.recipient.id = :userId)
+              AND t.isActive = true
+        """)
+    Page<Theme> findRecentlyCalledByUser(@Param("userId") Long userId, Pageable pageable);
 
     Page<Theme> findAllByIsActiveTrue(Pageable pageable);
 

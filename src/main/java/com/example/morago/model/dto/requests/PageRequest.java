@@ -22,7 +22,7 @@ public class PageRequest {
 
     @Schema(description = "Направление сортировки ASC | DESC)", example = "ASC")
     @Enumerated(EnumType.STRING)
-    private Direction sortDirection;
+    private Direction sortDirection = Direction.ASC;
 
     public Pageable toPageableWithoutSort() {
         return org.springframework.data.domain.PageRequest.of(page, size);
