@@ -17,19 +17,21 @@ Docker and Docker Compose
 Maven
 ## Quick Start
 
+- Copy `.env.example` to `.env` and fill in the empty values
+
 - Start the Database
 
 ```
 docker-compose up -d --build
 ```
 
-- Add initial data with the SQL command in [data.sql](/init/data.sql)
-
 - Start the Application
 
 ```
 mvn clean install -DskipTests spring-boot:run
 ```
+
+With the `local` profile, test data from [data.sql](/src/main/resources/data.sql) is loaded on startup
 
 ## API
 http://localhost:8080/swagger-ui/index.html#/

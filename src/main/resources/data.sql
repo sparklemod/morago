@@ -1,11 +1,11 @@
-INSERT INTO role (id, name)
+INSERT IGNORE INTO role (id, name)
 VALUES
     (1, 'ROLE_ADMIN'),
     (2, 'ROLE_TRANSLATOR'),
     (3, 'ROLE_USER');
 
 -- USERS (пароль как email)
-INSERT INTO user (id, phone, password, first_name, last_name, email, is_active, balance, image_file_id, created_at)
+INSERT IGNORE INTO user (id, phone, password, first_name, last_name, email, is_active, balance, image_file_id, created_at)
 VALUES
     (1, '+70000000002', '$2a$12$9cay2MFJR3ePSw.n5bTZbOoh.BIUMfX04r0hZ7wqgFTz/lEfaEjym', 'Elena',  'Ivanova',  'elena2@example.com', true, 1000, NULL, NOW()),
     (2, '+70000000001', '$2a$12$QO4uj4lpWsdALxJmhMWdc.gWi/DlZUBvx0HlcJ.10iI8xnNTGME5u', 'Ivan',   'Petrov',   'ivan1@example.com', true, 1000, NULL, NOW()),
@@ -22,12 +22,12 @@ VALUES
 
 
 -- ADMIN
-INSERT INTO admin (id, is_super_admin)
+INSERT IGNORE INTO admin (id, is_super_admin)
 VALUES
     (1, true);
 
 -- TRANSLATOR
-INSERT INTO translator (id, date_of_birth, is_online, level_of_korean, memo)
+INSERT IGNORE INTO translator (id, date_of_birth, is_online, level_of_korean, memo)
 VALUES
     (2, '1985-05-12', false, 4, 'Test memo 2'),
     (3, '1992-07-15', true, 5, 'Test memo 3'),
@@ -37,7 +37,7 @@ VALUES
     (7, '2000-11-30', false, 3, 'Test memo 7');
 
 -- USER PROFILE
-INSERT INTO user_profile (id, is_debtor, is_free_call_made)
+INSERT IGNORE INTO user_profile (id, is_debtor, is_free_call_made)
 VALUES
     (8, false, true),
     (9, false, false),
@@ -46,7 +46,7 @@ VALUES
     (12, true, true);
 
 
-INSERT INTO user_roles (user_id, role_id)
+INSERT IGNORE INTO user_roles (user_id, role_id)
 VALUES
     (1, 1),
     (2, 2),
