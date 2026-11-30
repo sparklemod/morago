@@ -8,19 +8,24 @@ import com.example.morago.model.entity.base.User;
 import com.example.morago.repository.PasswordResetTokenRepository;
 import com.example.morago.repository.UserRepository;
 import com.example.morago.service.notification.sms.SmsService;
+import com.example.morago.util.exception.HandledException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class PasswordResetService {
+    private static final SecureRandom RANDOM = new SecureRandom();
+    private static final int MAX_ATTEMPTS = 5;
 
     private final UserRepository userRepository;
     private final PasswordResetTokenRepository tokenRepository;
@@ -30,10 +35,15 @@ public class PasswordResetService {
 
     // «Сбросить пароль» — выдаём код
     public void requestReset(PasswordResetRequest request) {
-        userService.getUserByPhone(request.getPhone());
+        if (!userRepository.existsByPhone(request.getPhone())) {
+            return;
+        }
 
-        int rawCode = 1000 + ThreadLocalRandom.current().nextInt(9000);
-        String otpCode = String.valueOf(rawCode);
+        List<PasswordResetToken> activeTokens = tokenRepository.findAllByPhoneAndUsedFalse(request.getPhone());
+        activeTokens.forEach(t -> t.setUsed(true));
+        tokenRepository.saveAll(activeTokens);
+
+        String otpCode = String.format("%06d", RANDOM.nextInt(1_000_000));
 
         PasswordResetToken token = new PasswordResetToken();
         token.setPhone(request.getPhone());
@@ -42,17 +52,24 @@ public class PasswordResetService {
         tokenRepository.save(token);
 
         smsService.send(request.getPhone(), "Код для сброса пароля: " + otpCode);
-
-        log.debug("OTP {} выдан для {}", otpCode, request.getPhone());
     }
 
     //«Подтвердить код» — отдаём resetToken
     public String verifyCode(OtpVerificationRequest request) {
         PasswordResetToken token = tokenRepository
-                .findByPhoneAndOtpCodeAndUsedFalse(request.getPhone(), request.getCode())
-                .orElseThrow(() -> new IllegalArgumentException("Invalid OTP code"));
+                .findFirstByPhoneAndUsedFalseOrderByIdDesc(request.getPhone())
+                .orElseThrow(() -> new HandledException("Invalid OTP code"));
+
         if (token.getExpirationAt().isBefore(LocalDateTime.now())) {
-            throw new IllegalStateException("Otp code has expired");
+            throw new HandledException("Otp code has expired");
+        }
+        if (token.getAttempts() >= MAX_ATTEMPTS) {
+            throw new HandledException("Too many attempts");
+        }
+        if (!token.getOtpCode().equals(request.getCode())) {
+            token.setAttempts(token.getAttempts() + 1);
+            tokenRepository.save(token);
+            throw new HandledException("Invalid OTP code");
         }
 
         String resetToken = UUID.randomUUID().toString();
@@ -61,13 +78,14 @@ public class PasswordResetService {
         return resetToken;
     }
     // Шаг «Новый пароль» — меняем пароль
+    @Transactional
     public void confirmPasswordReset(PasswordResetConfirmRequest request) {
         PasswordResetToken token = tokenRepository
                 .findByResetTokenAndUsedFalse(request.getResetToken())
-                .orElseThrow(() -> new IllegalArgumentException("Invalid/Used token"));
+                .orElseThrow(() -> new HandledException("Invalid/Used token"));
 
         if (token.getExpirationAt().isBefore(LocalDateTime.now())) {
-            throw new IllegalStateException("Token has expired");
+            throw new HandledException("Token has expired");
         }
 
         User user = userService.getUserByPhone(token.getPhone());

@@ -33,4 +33,6 @@ public class PasswordResetToken {
 
     /** Использован ли уже код/токен */
     private boolean used = false;
+
+    private int attempts = 0;
 }
