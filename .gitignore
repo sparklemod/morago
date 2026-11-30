@@ -1,6 +1,7 @@
 .env
 *.env
 .env.*
+!.env.example
 
 target/
 !.mvn/wrapper/maven-wrapper.jar
@@ -36,3 +37,5 @@ build/
 ### VS Code ###
 .vscode/
 .idea/misc.xml
+
+.DS_Store
