@@ -6,7 +6,6 @@ import com.example.morago.repository.UserRepository;
 import com.example.morago.util.exception.HandledException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
@@ -16,7 +15,7 @@ import org.springframework.stereotype.Service;
 public class UserService {
 
     private final UserRepository repository;
-    PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    private final PasswordEncoder passwordEncoder;
 
     public Integer getBalance(Long userId) {
         User user = getUserById(userId);
@@ -30,12 +29,6 @@ public class UserService {
     }
 
     public User getUserByPhone(String phone) {
-        System.out.println("Trying to auth with phone = " + phone);
-        repository.findByPhone(phone).ifPresentOrElse(
-                u -> System.out.println("✅ FOUND USER: " + u.getPhone()),
-                () -> System.out.println("❌ NOT FOUND")
-        );
-
         return repository.findByPhone(phone)
             .orElseThrow(()->new HandledException("User profile not found"));
     }

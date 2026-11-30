@@ -38,6 +38,10 @@ public class AuthService {
     public AuthResponse register(UserCreateRequest req) {
         userService.checkIsExistByPhone(req.getPhone());
 
+        if (req.getRole() == RoleEnum.ROLE_ADMIN) {
+            throw new HandledException("Role not allowed");
+        }
+
         Role role = roleRepository.findByName(req.getRole())
             .orElseThrow(() -> new HandledException("Role not found"));
 
