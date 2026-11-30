@@ -120,7 +120,7 @@ public class ProfileController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteAvatar(Authentication authentication) {
         Long userId = userService.extractUserId(authentication);
-        fileService.deleteFile(userId);
+        fileService.deleteUserAvatar(userId);
     }
 
     /** Themes  and Categories*/

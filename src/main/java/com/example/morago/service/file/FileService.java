@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Optional;
@@ -54,13 +55,20 @@ public class FileService {
         fileRepository.delete(file);
     }
 
-    public void deleteUserAvatar(User user) {
+    @Transactional
+    public void deleteUserAvatar(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new HandledException("User not found with id: " + userId));
+
         File avatar = user.getImageFile();
-        if (avatar != null) {
-            deleteFile(avatar.getId());
-            user.setImageFile(null);
-            userRepository.save(user);
+        if (avatar == null) {
+            return;
         }
+
+        user.setImageFile(null);
+        userRepository.save(user);
+        fileRepository.delete(avatar);
+        fileStorage.deleteFile(avatar.getPath());
     }
 
     public File getFileById(Long id) {
